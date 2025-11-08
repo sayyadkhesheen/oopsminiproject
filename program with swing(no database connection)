@@ -1,0 +1,83 @@
+package kkkkk;
+
+import javax.swing.*;
+import java.awt.*;
+import java.awt.event.*;
+import java.text.SimpleDateFormat;
+
+public class StudentAttendanceTracker extends JFrame implements ActionListener {
+    private JTextField nameField, rollField;
+    private JComboBox<String> statusBox;
+    private JSpinner dateSpinner;
+    private JButton markButton;
+    private JTextArea attendanceArea;
+
+    public StudentAttendanceTracker() {
+        setTitle("📚 Student Attendance Tracker");
+        setSize(500, 500);
+        setDefaultCloseOperation(EXIT_ON_CLOSE);
+        setLayout(new GridLayout(6, 2, 10, 10));
+
+        // Student Name
+        add(new JLabel("Student Name:"));
+        nameField = new JTextField();
+        add(nameField);
+
+        // Roll Number
+        add(new JLabel("Roll Number:"));
+        rollField = new JTextField();
+        add(rollField);
+
+        // Attendance Status
+        add(new JLabel("Attendance Status:"));
+        String[] statuses = {
+            "Present",
+            "Absent",
+            "Late",
+            "Excused"
+        };
+        statusBox = new JComboBox<>(statuses);
+        add(statusBox);
+
+        // Attendance Date
+        add(new JLabel("Date:"));
+        dateSpinner = new JSpinner(new SpinnerDateModel());
+        dateSpinner.setEditor(new JSpinner.DateEditor(dateSpinner, "dd/MM/yyyy"));
+        add(dateSpinner);
+
+        // Mark Attendance Button
+        markButton = new JButton("Mark Attendance");
+        markButton.addActionListener(this);
+        add(markButton);
+
+        // Attendance Summary Display
+        attendanceArea = new JTextArea();
+        attendanceArea.setEditable(false);
+        add(new JScrollPane(attendanceArea));
+
+        setVisible(true);
+    }
+
+    public void actionPerformed(ActionEvent e) {
+        String name = nameField.getText();
+        String roll = rollField.getText();
+        String status = (String) statusBox.getSelectedItem();
+        String date = new SimpleDateFormat("dd/MM/yyyy").format(dateSpinner.getValue());
+
+        if (name.isEmpty() || roll.isEmpty()) {
+            JOptionPane.showMessageDialog(this, "Please enter all required details.");
+            return;
+        }
+
+        attendanceArea.setText("📝 Attendance Record\n\n");
+        attendanceArea.append("Student Name: " + name + "\n");
+        attendanceArea.append("Roll Number: " + roll + "\n");
+        attendanceArea.append("Date: " + date + "\n");
+        attendanceArea.append("Status: " + status + "\n");
+        attendanceArea.append("\n✅ Attendance marked successfully!");
+    }
+
+    public static void main(String[] args) {
+        new StudentAttendanceTracker();
+    }
+}
