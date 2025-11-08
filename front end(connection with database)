@@ -1,0 +1,94 @@
+    package StudentAttendenceTracker;
+
+import javax.swing.*;
+import javax.swing.table.DefaultTableModel;
+import java.awt.*;
+import java.awt.event.ActionEvent;
+import java.sql.*;
+
+public class AttendanceTracker extends JFrame {
+
+    JTextField nameField, dateField;
+    JComboBox<String> statusBox;
+    JTable table;
+    DefaultTableModel model;
+
+    static final String DB_URL = "jdbc:mysql://localhost:3306/attendance_db";
+    static final String DB_USER = "root";
+    static final String DB_PASS = "Saicharan@06"; // Change to your MySQL password
+
+    public AttendanceTracker() {
+        setTitle("Student Attendance Tracker");
+        setSize(600, 400);
+        setLayout(new FlowLayout());
+
+        add(new JLabel("Student Name:"));
+        nameField = new JTextField(10);
+        add(nameField);
+
+        add(new JLabel("Date (DD-MM-YYYY):"));
+        dateField = new JTextField(10);
+        add(dateField);
+
+        add(new JLabel("Status:"));
+        statusBox = new JComboBox<>(new String[]{"Present", "Absent"});
+        add(statusBox);
+
+        JButton addButton = new JButton("Add Attendance");
+        add(addButton);
+
+        model = new DefaultTableModel();
+        model.setColumnIdentifiers(new String[]{"ID", "Name", "Date", "Status"});
+        table = new JTable(model);
+        add(new JScrollPane(table));
+
+        addButton.addActionListener(this::addAttendance);
+
+        loadAttendance();
+
+        setDefaultCloseOperation(EXIT_ON_CLOSE);
+        setVisible(true);
+    }
+
+    private void addAttendance(ActionEvent e) {
+        try (Connection con = DriverManager.getConnection(DB_URL, DB_USER, DB_PASS)) {
+            String sql = "INSERT INTO attendance(student_name, date, status) VALUES(?,?,?)";
+            PreparedStatement pst = con.prepareStatement(sql);
+            pst.setString(1, nameField.getText());
+            pst.setString(2, dateField.getText());
+            pst.setString(3, (String) statusBox.getSelectedItem());
+            pst.executeUpdate();
+
+            JOptionPane.showMessageDialog(null, "Attendance Added!");
+            loadAttendance();
+        } catch (SQLException ex) {
+            JOptionPane.showMessageDialog(null, "Error: " + ex.getMessage());
+        }
+    }
+
+    private void loadAttendance() {
+        try (Connection con = DriverManager.getConnection(DB_URL, DB_USER, DB_PASS)) {
+            Statement stmt = con.createStatement();
+            ResultSet rs = stmt.executeQuery("SELECT * FROM attendance");
+
+            model.setRowCount(0);
+            while (rs.next()) {
+                model.addRow(new Object[]{
+                        rs.getInt("id"),
+                        rs.getString("student_name"),
+                        rs.getString("date"),
+                        rs.getString("status")
+                });
+            }
+        } catch (SQLException ex) {
+            JOptionPane.showMessageDialog(null, "Error: " + ex.getMessage());
+        }
+    }
+
+    public static void main(String[] args) {
+        new AttendanceTracker();
+    }
+}
+    
+ 
+
